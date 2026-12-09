@@ -6,139 +6,184 @@
 <title>Крістіна Присяжнюк — EPK для медіа</title>
 <meta name="description" content="Прес-кіт Крістіни Присяжнюк: біографія, регалії, релізи, відео, прес-фото та контакти для медіа, промоутерів і фестивалів.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf7f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#09080a; --ink:#f3ede6; --ink-soft:#a39c96;
-    --line:rgba(243,237,230,.12); --card:rgba(243,237,230,.045);
-    --wine:#7e162f; --accent-soft:#e2b7a0; --radius:16px;
+    --paper:#fbf7f4;        /* тепла слонова кістка */
+    --paper-2:#f6ece8;      /* пудровий відтінок */
+    --card:#ffffff;
+    --ink:#3f3338;          /* тепла глибока слива */
+    --ink-soft:#7c6a70;
+    --rose:#c18b95;
+    --rose-deep:#a46c78;
+    --gold:#c3a179;
+    --line:rgba(63,51,56,.11);
+    --radius:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  /* підсвітка за шапкою ширша за екран — обрізаємо, щоб не з'являвся
-     горизонтальний скрол на вузьких телефонах */
+  /* м'яке сяйво за шапкою ширше за екран — обрізаємо, щоб не було скролу вбік */
   html{-webkit-text-size-adjust:100%;overflow-x:hidden}
   body{
-    background:var(--bg);color:var(--ink);
+    background:var(--paper);color:var(--ink);
     font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:300;font-size:15px;line-height:1.72;
     min-height:100vh;display:flex;justify-content:center;
-    padding:26px 20px 54px;position:relative;overflow-x:hidden;
-    font-size:15px;line-height:1.6;
+    padding:30px 22px 60px;position:relative;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
   }
+  /* ледь помітне зерно, щоб тло не було стерильним */
   body::after{
     content:'';position:fixed;inset:0;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-    opacity:.05;mix-blend-mode:overlay;pointer-events:none;z-index:3;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+    opacity:.035;mix-blend-mode:multiply;pointer-events:none;z-index:4;
   }
   main{width:100%;max-width:520px;position:relative;z-index:2}
+  ::selection{background:var(--paper-2)}
 
-  /* ——— шапка ——— */
-  .hero{position:relative;text-align:center;margin-bottom:26px}
-  .glow{
-    position:absolute;left:50%;top:-70px;transform:translateX(-50%);
-    width:620px;height:460px;pointer-events:none;z-index:0;
-    background:radial-gradient(ellipse 50% 44% at 50% 40%, rgba(142,27,53,.85) 0%, rgba(104,18,40,.6) 36%, rgba(64,11,27,.3) 60%, rgba(9,8,10,0) 78%);
+  /* ——— шапка: портрет в арці ——— */
+  .hero{position:relative;text-align:center;margin-bottom:34px}
+  .wash{
+    position:absolute;left:50%;top:-120px;transform:translateX(-50%);
+    width:720px;height:520px;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 46% 50% at 50% 50%,
+      rgba(236,206,202,.75) 0%, rgba(243,226,220,.5) 40%, rgba(251,247,244,0) 72%);
   }
   .kicker{
-    position:relative;z-index:2;font-size:11px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--accent-soft);margin-bottom:12px;
+    position:relative;z-index:2;font-size:10px;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--rose);margin-bottom:22px;font-weight:400;
   }
-  .artist{
-    position:relative;z-index:1;display:block;width:216px;max-width:62%;
-    height:auto;aspect-ratio:700/717;margin:-6px auto -10px;
-    filter:drop-shadow(0 22px 38px rgba(0,0,0,.6));
+  /* портрет із розчином донизу лежить поверх пудрового кола —
+     жорсткого краю немає, тому обрізати його рамкою не треба */
+  .arch{
+    position:relative;z-index:1;width:250px;max-width:70%;margin:0 auto;
+    aspect-ratio:700/717;
   }
+  .arch::before{
+    content:'';position:absolute;left:50%;top:4%;transform:translateX(-50%);
+    width:94%;height:88%;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,#f7e6e2 0%,#f1dbd7 58%,rgba(251,247,244,0) 78%);
+  }
+  .arch img{position:relative;width:100%;height:auto;display:block}
   h1{
-    position:relative;z-index:2;font-family:'Playfair Display',serif;
-    font-weight:600;font-size:30px;line-height:1.14;
-    text-shadow:0 2px 22px rgba(9,8,10,.9);
+    position:relative;z-index:2;margin-top:22px;
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-weight:400;font-size:38px;line-height:1.1;letter-spacing:.01em;
   }
+  .rule{width:38px;height:1px;background:var(--rose);margin:16px auto;opacity:.65}
   .tagline{
-    position:relative;z-index:2;margin:12px auto 0;max-width:380px;
-    font-size:15.5px;color:rgba(243,237,230,.82);
+    position:relative;z-index:2;margin:0 auto;max-width:330px;
+    font-size:14.5px;color:var(--ink-soft);line-height:1.65;
   }
 
   /* ——— секції ——— */
-  section{margin-top:26px}
+  section{margin-top:34px}
   h2{
-    font-family:'Playfair Display',serif;font-weight:500;font-size:19px;
-    letter-spacing:.01em;margin-bottom:13px;
-    padding-bottom:9px;border-bottom:1px solid var(--line);
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-weight:400;font-size:25px;letter-spacing:.01em;
+    margin-bottom:15px;display:flex;align-items:center;gap:13px;
   }
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px}
-  p + p{margin-top:11px}
-  /* абзаци розгорнутої біографії задані переносами, щоб копіювалися як є */
-  #bioLong{white-space:pre-line}
+  h2::after{content:'';flex:1;height:1px;background:var(--line)}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:21px 20px;
+    box-shadow:0 2px 18px -12px rgba(100,74,80,.3);
+  }
+  p + p{margin-top:12px}
+  #bioLong{white-space:pre-line}  /* абзаци задані переносами, щоб копіювалися як є */
   .soft{color:var(--ink-soft)}
   .small{font-size:13px}
 
-  .bio-actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
-  /* один вигляд і для кнопок, і для посилань-кнопок */
-  .copy{
-    font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);
-    display:inline-block;text-decoration:none;line-height:1.3;
-    background:rgba(243,237,230,.07);border:1px solid var(--line);
-    border-radius:999px;padding:8px 15px;transition:border-color .25s ease,background .25s ease;
+  .actions{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
+  .btn{
+    font:inherit;font-size:12px;font-weight:400;letter-spacing:.06em;
+    cursor:pointer;color:var(--rose-deep);display:inline-block;
+    text-decoration:none;line-height:1.3;background:transparent;
+    border:1px solid rgba(193,139,149,.45);border-radius:999px;padding:9px 17px;
+    transition:background .25s ease,border-color .25s ease,color .25s ease;
   }
-  .copy:hover{border-color:rgba(226,183,160,.45)}
-  .copy.done{border-color:var(--accent-soft);color:var(--accent-soft)}
+  .btn:hover{background:var(--paper-2);border-color:var(--rose)}
+  .btn.done{background:var(--rose);border-color:var(--rose);color:#fff}
 
   /* ——— регалії ——— */
-  ul.regalia{list-style:none;display:flex;flex-direction:column;gap:11px}
-  ul.regalia li{display:flex;gap:13px;align-items:baseline}
+  ul.regalia{list-style:none;display:flex;flex-direction:column;gap:14px}
+  ul.regalia li{display:flex;gap:15px;align-items:baseline}
   ul.regalia .yr{
-    font-family:'Playfair Display',serif;font-size:15px;color:var(--accent-soft);
-    flex:0 0 42px;font-variant-numeric:tabular-nums;
+    font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;color:var(--gold);
+    flex:0 0 46px;font-variant-numeric:tabular-nums;line-height:1.2;
   }
-  ul.regalia .what{flex:1;min-width:0;font-size:14px;line-height:1.5}
+  ul.regalia .what{flex:1;min-width:0;font-size:14px;line-height:1.6}
 
   /* ——— цифри ——— */
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px}
-  .stat .n{font-family:'Playfair Display',serif;font-size:24px;line-height:1.1}
-  .stat .k{font-size:11.5px;color:var(--ink-soft);margin-top:4px;line-height:1.4}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:19px 18px;text-align:center;box-shadow:0 2px 18px -12px rgba(100,74,80,.3);
+  }
+  .stat .n{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;line-height:1;color:var(--rose-deep)}
+  .stat .k{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+
+  /* ——— новий реліз ——— */
+  .feature{
+    background:linear-gradient(160deg,#faeeea 0%,#f4e1dd 100%);
+    border:1px solid rgba(193,139,149,.3);border-radius:var(--radius);padding:22px 20px;
+  }
+  .feature h3{
+    font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;
+    font-size:24px;margin-bottom:9px;letter-spacing:.01em;
+  }
 
   /* ——— релізи ——— */
-  ul.rel{list-style:none;display:flex;flex-direction:column;gap:10px}
+  ul.rel{list-style:none;display:flex;flex-direction:column;gap:11px}
   ul.rel li{
     background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);padding:14px 16px;
+    border-radius:var(--radius);padding:17px 19px;
+    box-shadow:0 2px 18px -12px rgba(100,74,80,.3);
   }
-  ul.rel .t{font-size:15px;font-weight:500}
-  ul.rel .t em{font-style:normal;color:var(--accent-soft);font-size:11.5px;margin-left:8px;letter-spacing:.04em}
-  ul.rel .c{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.5}
-
-  .feature{
-    background:linear-gradient(135deg, rgba(142,27,53,.3), rgba(69,13,29,.14));
-    border:1px solid rgba(226,183,160,.22);border-radius:var(--radius);padding:17px;
+  ul.rel .t{
+    font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:500;line-height:1.25;
   }
-  .feature h3{font-family:'Playfair Display',serif;font-weight:500;font-size:17px;margin-bottom:8px}
+  ul.rel .t em{
+    font-style:normal;color:var(--gold);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;margin-left:10px;font-family:'Inter',sans-serif;
+    vertical-align:middle;
+  }
+  ul.rel .c{font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.65}
 
   /* ——— посилання ——— */
-  .links{display:flex;flex-direction:column;gap:9px}
+  .links{display:flex;flex-direction:column;gap:10px}
   .link{
-    display:flex;align-items:center;gap:13px;padding:14px 16px;
+    display:flex;align-items:center;gap:14px;padding:16px 19px;
     text-decoration:none;color:var(--ink);background:var(--card);
     border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 2px 18px -12px rgba(100,74,80,.3);
     transition:border-color .25s ease, transform .25s ease;
   }
-  .link:hover{border-color:rgba(226,183,160,.38);transform:translateX(2px)}
+  .link:hover{border-color:rgba(193,139,149,.5);transform:translateX(2px)}
   .link .txt{flex:1;min-width:0}
-  .link .name{font-size:14.5px;font-weight:500;line-height:1.3}
+  .link .name{font-size:14.5px;font-weight:400;line-height:1.35}
   .link .meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
-  .link .chev{width:15px;height:15px;stroke:var(--ink-soft);fill:none;stroke-width:1.8;flex:0 0 15px}
-  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:var(--brand,var(--accent-soft))}
+  .link .chev{width:14px;height:14px;stroke:var(--rose);fill:none;stroke-width:1.5;flex:0 0 14px}
+  .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:var(--brand,var(--rose));opacity:.8}
 
   /* ——— контакти ——— */
-  .contact .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dotted var(--line)}
-  .contact .row:last-child{border-bottom:none}
-  .contact .k{font-size:12.5px;color:var(--ink-soft)}
-  .contact .v{font-size:14px;text-align:right}
-  .contact a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(226,183,160,.4)}
+  .contact .row{
+    display:flex;justify-content:space-between;gap:14px;align-items:baseline;
+    padding:12px 0;border-bottom:1px solid var(--line);
+  }
+  .contact .row:last-of-type{border-bottom:none}
+  .contact .k{font-size:11px;color:var(--ink-soft);letter-spacing:.12em;text-transform:uppercase}
+  .contact .v{font-size:14.5px;text-align:right}
+  .contact a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(193,139,149,.5)}
+  .contact a:hover{border-color:var(--rose-deep)}
 
-  footer{margin-top:34px;text-align:center;font-size:11px;color:rgba(163,156,150,.6);letter-spacing:.04em;line-height:1.8}
-  footer a{color:rgba(163,156,150,.8)}
+  footer{
+    margin-top:44px;text-align:center;font-size:11px;
+    color:var(--ink-soft);letter-spacing:.14em;line-height:2.1;text-transform:uppercase;
+  }
+  footer a{color:var(--rose-deep);text-decoration:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -146,10 +191,11 @@
 <main>
 
   <section class="hero">
-    <div class="glow"></div>
+    <div class="wash"></div>
     <div class="kicker">EPK · для медіа</div>
-    <img class="artist" src="../kristina.webp" alt="Крістіна Присяжнюк" width="700" height="717">
+    <div class="arch"><img src="portrait.webp" alt="Крістіна Присяжнюк" width="700" height="717"></div>
     <h1>Крістіна Присяжнюк</h1>
+    <div class="rule"></div>
     <p class="tagline">Українська співачка, авторка пісень і вокальна тренерка</p>
   </section>
 
@@ -164,9 +210,9 @@
 2026 року Крістіна ініціювала «8 імен. Одна країна» — спільний проєкт восьми українських виконавців до 35-ї річниці Незалежності. Спільний сингл «Державна» дав нове життя композиції її батька, композитора Миколи Присяжнюка, написаній 2004 року; відео знімали на Майдані Незалежності, Хрещатику та біля «Батьківщини-Матері».
 
 10 грудня 2026 року виходить новий сингл «Снігопадами».</p>
-      <div class="bio-actions">
-        <button class="copy" type="button" id="btnToggle">Розгорнута версія</button>
-        <button class="copy" type="button" data-copy="bioShort">Скопіювати</button>
+      <div class="actions">
+        <button class="btn" type="button" id="btnToggle">Розгорнута версія</button>
+        <button class="btn" type="button" data-copy="bioShort">Скопіювати</button>
       </div>
     </div>
   </section>
@@ -196,8 +242,8 @@
     <div class="feature">
       <h3>«Снігопадами»</h3>
       <p class="small">Вихід — 10 грудня 2026. Матеріали для медіа: обкладинка, фото, текст пісні й прес-реліз зібрані в окремій папці.</p>
-      <div class="bio-actions">
-        <a class="copy" href="https://krispris.art/press" target="_blank" rel="noopener">Відкрити прес-пак</a>
+      <div class="actions">
+        <a class="btn" href="https://krispris.art/press" target="_blank" rel="noopener">Відкрити прес-пак</a>
       </div>
     </div>
   </section>
@@ -206,11 +252,11 @@
     <h2>Релізи</h2>
     <ul class="rel">
       <li><div class="t">Снігопадами<em>10.12.2026</em></div><div class="c">Новий сингл</div></li>
-      <li><div class="t">Державна<em>«8 імен. Одна країна»</em></div><div class="c">Спільний сингл восьми виконавців до 35-ї річниці Незалежності. Основа — композиція Миколи Присяжнюка 2004 року</div></li>
+      <li><div class="t">Державна<em>8 імен. Одна країна</em></div><div class="c">Спільний сингл восьми виконавців до 35-ї річниці Незалежності. Основа — композиція Миколи Присяжнюка 2004 року</div></li>
       <li><div class="t">Мамо, я в порядку</div><div class="c">Музика й слова — Крістіна Присяжнюк · звук — Дмитро Білаш, DB Sound Studio · відео — Andrew Protos (DOP, монтаж, колір)</div></li>
       <li><div class="t">Червона помада</div><div class="c">Саунд-продюсер — Андрій Ігнатченко, XIMusic</div></li>
       <li><div class="t">Під дощем</div><div class="c">Автор пісні — Андрій Осадчук</div></li>
-      <li><div class="t">Весна<em>Acoustic Lounge Version</em></div><div class="c">Акустичне прочитання у стилі боса-нова: нейлонова гітара, легка перкусія, саксофон</div></li>
+      <li><div class="t">Весна<em>Acoustic Lounge</em></div><div class="c">Акустичне прочитання у стилі боса-нова: нейлонова гітара, легка перкусія, саксофон</div></li>
     </ul>
   </section>
 
@@ -232,7 +278,7 @@
         <div class="txt"><div class="name">Instagram</div><div class="meta">@kris_prisyazhnyuk</div></div>
         <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
       </a>
-      <a class="link" style="--brand:#25f4ee" href="https://www.tiktok.com/@krispris88" target="_blank" rel="noopener">
+      <a class="link" style="--brand:#25c6c0" href="https://www.tiktok.com/@krispris88" target="_blank" rel="noopener">
         <span class="dot"></span>
         <div class="txt"><div class="name">TikTok</div><div class="meta">@krispris88</div></div>
         <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -254,7 +300,7 @@
         <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
       </a>
     </div>
-    <p class="small soft" style="margin-top:12px">Прес-фото у високій якості — посилання додається.</p>
+    <p class="small soft" style="margin-top:14px">Прес-фото у високій якості — посилання додається.</p>
   </section>
 
   <section>
@@ -264,8 +310,8 @@
       <div class="row"><span class="k">Telegram</span><span class="v"><a href="https://t.me/+380503280161" target="_blank" rel="noopener">+380 50 328 01 61</a></span></div>
       <div class="row"><span class="k">Телефон</span><span class="v"><a href="tel:+380503280161">+380 50 328 01 61</a></span></div>
       <div class="row"><span class="k">Сайт</span><span class="v"><a href="https://krispris.art" target="_blank" rel="noopener">krispris.art</a></span></div>
-      <div class="bio-actions">
-        <button class="copy" type="button" data-copy-text="Крістіна Присяжнюк — менеджмент: Андрій Протос, Telegram +380503280161, krispris.art">Скопіювати контакти</button>
+      <div class="actions">
+        <button class="btn" type="button" data-copy-text="Крістіна Присяжнюк — менеджмент: Андрій Протос, Telegram +380503280161, krispris.art">Скопіювати контакти</button>
       </div>
     </div>
   </section>
