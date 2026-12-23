@@ -21,7 +21,11 @@
     --radius:16px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
+  html{
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+    overscroll-behavior-x:none;
+  }
   body{
     background:var(--bg);
     color:var(--ink);
@@ -30,6 +34,8 @@
     display:flex;justify-content:center;
     padding:30px 20px 56px;
     position:relative;overflow-x:hidden;
+    overscroll-behavior-x:none;
+    touch-action:pan-y pinch-zoom;   /* горизонтальний жест іде на сніг, а не на прокрутку */
   }
   body::after{
     content:'';position:fixed;inset:0;
@@ -190,7 +196,7 @@
   }
   .gal-close{background:none;border:none;color:var(--ink-soft);font:inherit;font-size:13px;cursor:pointer;padding:6px 10px}
   .gal-close:hover{color:var(--ink)}
-  .gal-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 10px;overflow:auto}
+  .gal-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 10px;overflow:auto;touch-action:auto}
   .gal-stage img{
     max-width:100%;max-height:100%;border-radius:10px;
     box-shadow:0 24px 60px rgba(0,0,0,.65);
@@ -216,6 +222,13 @@
   .gal-bottom a{
     color:var(--accent-soft);font-size:12.5px;text-decoration:none;
     border-bottom:1px solid rgba(226,183,160,.35);padding-bottom:2px;
+  }
+
+  /* снігопад */
+  #snow{
+    position:fixed;inset:0;
+    width:100%;height:100%;
+    pointer-events:none;z-index:4;
   }
 
   footer{margin-top:30px;text-align:center;font-size:11px;color:rgba(163,156,150,.6);letter-spacing:.04em}
@@ -357,7 +370,275 @@
   </div>
 </div>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+
 <script>
+
+  /* снігопад: лягає на першу кнопку, змітається пальцем */
+  (function () {
+    var c = document.getElementById('snow');
+    if (!c) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { c.remove(); return; }
+    var ctx = c.getContext('2d', {alpha: true});
+    var ledgeEl = document.querySelector('.links .link');
+    if (!ctx || !ledgeEl) { c.remove(); return; }
+
+    var COL = 6;        // ширина стовпчика
+    var MAXP = 34;      // максимальна товщина шапки снігу
+    var ENDK = 0.5;     // сніг закінчується на половині радіуса заокруглення
+    var FADE = 9;       // на скільки пікселів товщина сходить нанівець
+    var BRUSH = 40;     // радіус зчищення
+    var W = 0, H = 0, dpr = 1, cols = 0;
+    var pile = new Float32Array(1);
+    var flakes = [];
+    var bits = [];                 /* сніжинки, збиті пальцем */
+    var swX = null, swY = null;    /* попередня позиція пальця */
+    var L = {x: 0, y: 0, w: 0, r: 16};
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    function mk(spread) {
+      return {
+        x: Math.random() * W,
+        y: spread ? Math.random() * H : -rnd(6, 70),
+        r: rnd(0.9, 2.3),
+        vy: rnd(16, 32),
+        ph: Math.random() * 6.283,
+        sw: rnd(0.25, 0.85),
+        a: rnd(0.45, 0.95)
+      };
+    }
+
+    function measure() {
+      var b = ledgeEl.getBoundingClientRect();
+      L.r = parseFloat(getComputedStyle(ledgeEl).borderTopLeftRadius) || 16;
+      L.b0 = b.left; L.b1 = b.right; L.y = b.top;
+      var e = L.r * ENDK;
+      L.x = b.left + e; L.w = Math.max(20, b.width - e * 2);
+      var nc = Math.ceil(L.w / COL) + 1;
+      if (nc !== cols) {
+        var old = pile; pile = new Float32Array(nc);
+        for (var i = 0; i < nc && i < old.length; i++) pile[i] = old[i];
+        cols = nc;
+      }
+    }
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var want = Math.round(Math.min(150, Math.max(60, W / 3.2)));
+      while (flakes.length < want) flakes.push(mk(true));
+      flakes.length = want;
+      measure();
+    }
+
+    /* висота снігу в точці x екрана; -1 якщо повз кнопку */
+    function idxAt(x) {
+      if (x < L.x || x > L.x + L.w) return -1;
+      return Math.max(0, Math.min(cols - 1, Math.round((x - L.x) / COL)));
+    }
+
+    /* відстань від найближчого краю кнопки: >0 на кнопці, <0 за нею */
+    function edgeDist(i) {
+      var bx = L.x + i * COL;
+      return Math.min(bx - L.b0, L.b1 - bx);
+    }
+
+    /* низ снігу йде точно по дузі заокруглення кнопки */
+    function baseAt(i) {
+      var d = edgeDist(i), r = L.r;
+      if (d >= r) return 0;
+      if (d < 0) d = 0;
+      var k = r - d;
+      return r - Math.sqrt(Math.max(0, r * r - k * k));
+    }
+
+    /* товщина сходить нанівець біля кінця, тому шапка замикається без хвостика */
+    function thickAt(i) {
+      var over = edgeDist(i) - L.r * ENDK;
+      var t = Math.max(0, Math.min(1, over / FADE));
+      return MAXP * Math.pow(t, 0.75);
+    }
+
+    function land(x, r) {
+      var i = idxAt(x); if (i < 0) return false;
+      var add = 0.9 + r * 0.8;
+      pile[i] = Math.min(thickAt(i), pile[i] + add);
+      if (i > 0) pile[i - 1] = Math.min(thickAt(i - 1), pile[i - 1] + add * 0.4);
+      if (i < cols - 1) pile[i + 1] = Math.min(thickAt(i + 1), pile[i + 1] + add * 0.4);
+      return true;
+    }
+
+    function settle() {
+      /* сніг осідає: гострі горбки сповзають, край лишається м'яко хвилястим */
+      for (var pass = 0; pass < 2; pass++) {
+        for (var i = 1; i < cols - 1; i++) {
+          var d = pile[i] - (pile[i - 1] + pile[i + 1]) / 2;
+          if (d > 0.55) { var t = d * 0.34; pile[i] -= t; pile[i - 1] += t / 2; pile[i + 1] += t / 2; }
+          else if (d < -0.55) { var u = -d * 0.2; pile[i] += u; pile[i - 1] -= u / 2; pile[i + 1] -= u / 2; }
+        }
+      }
+      for (var k = 0; k < cols; k++) if (pile[k] > thickAt(k)) pile[k] = thickAt(k);
+    }
+
+    function spawn(x, y, amount, dirX) {
+      var n = Math.min(5, 1 + Math.round(amount * 0.45));
+      for (var k = 0; k < n; k++) {
+        bits.push({
+          x: x + rnd(-4, 4), y: y + rnd(-3, 2),
+          vx: dirX * rnd(70, 210) + rnd(-70, 70),
+          vy: -rnd(70, 230),
+          r: rnd(0.8, 2.3),
+          t: 0, life: rnd(0.45, 1.0),
+          a: rnd(0.7, 1)
+        });
+      }
+      if (bits.length > 190) bits.splice(0, bits.length - 190);
+    }
+
+    function sweep(px, py) {
+      if (py > L.y + L.r) { swX = px; swY = py; return; }   /* палець на кнопці */
+      var dirX = 0;
+      if (swX !== null) { var d = px - swX; dirX = Math.max(-1, Math.min(1, d / 18)); }
+      swX = px; swY = py;
+
+      var from = Math.max(0, Math.floor((px - L.x - BRUSH) / COL));
+      var to = Math.min(cols - 1, Math.ceil((px - L.x + BRUSH) / COL));
+      for (var i = from; i <= to; i++) {
+        var dx = Math.abs(L.x + i * COL - px) / BRUSH;
+        if (dx > 1) continue;
+        var base = L.y + baseAt(i);
+        var surface = base - pile[i];
+        if (py < surface - 10) continue;          /* палець вище снігу */
+        var keep = Math.max(0, (base - py) - 8) + dx * dx * 12;
+        if (pile[i] > keep) {
+          var removed = pile[i] - keep;
+          pile[i] = keep;
+          if (removed > 1.2 && Math.random() < 0.55) spawn(L.x + i * COL, surface, removed, dirX);
+        }
+      }
+    }
+
+    function drawPile() {
+      var any = false;
+      for (var i = 0; i < cols; i++) if (pile[i] > 0.4) { any = true; break; }
+      if (!any) return;
+
+      var top = L.y;
+      var yTop = function (i) { return L.y + baseAt(i) - pile[i]; };
+      var yBot = function (i) { return L.y + baseAt(i) + 0.5; };
+
+      ctx.beginPath();
+      ctx.moveTo(L.x, yTop(0));
+      for (var j = 0; j < cols - 1; j++) {
+        var x0 = L.x + j * COL, y0 = yTop(j);
+        var x1 = L.x + (j + 1) * COL, y1 = yTop(j + 1);
+        if (y0 < top) top = y0;
+        ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
+      }
+      ctx.lineTo(L.x + L.w, yTop(cols - 1));
+      ctx.lineTo(L.x + L.w, yBot(cols - 1));
+      for (var k = cols - 1; k > 0; k--) {
+        var ax = L.x + k * COL, ay = yBot(k);
+        var bx = L.x + (k - 1) * COL, by = yBot(k - 1);
+        ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+      }
+      ctx.lineTo(L.x, yBot(0));
+      ctx.closePath();
+
+      var g = ctx.createLinearGradient(0, top, 0, L.y + L.r + 6);
+      g.addColorStop(0, 'rgba(255,253,250,.97)');
+      g.addColorStop(0.55, 'rgba(238,232,230,.92)');
+      g.addColorStop(1, 'rgba(204,195,197,.85)');
+      ctx.fillStyle = g;
+      ctx.shadowColor = 'rgba(0,0,0,.4)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      if (grain) {
+        ctx.save(); ctx.clip();
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = grain;
+        ctx.fillRect(L.x, top - 2, L.w, (L.y + L.r + 10) - top);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+    }
+
+    /* текстура зерна готується один раз */
+    var grain = (function () {
+      var t = document.createElement('canvas'); t.width = t.height = 64;
+      var g = t.getContext('2d'); if (!g) return null;
+      var im = g.createImageData(64, 64);
+      for (var i = 0; i < im.data.length; i += 4) {
+        var v = 190 + Math.random() * 65;
+        im.data[i] = im.data[i + 1] = im.data[i + 2] = v;
+        im.data[i + 3] = Math.random() < 0.5 ? 70 : 0;
+      }
+      g.putImageData(im, 0, 0);
+      return ctx.createPattern(t, 'repeat');
+    })();
+
+    var last = 0;
+    function frame(now) {
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      last = now;
+      measure();
+      ctx.clearRect(0, 0, W, H);
+
+      for (var k = 0; k < flakes.length; k++) {
+        var f = flakes[k];
+        f.ph += dt * 1.1;
+        f.x += Math.sin(f.ph) * f.sw;
+        f.y += f.vy * dt * (0.7 + f.r * 0.25);
+        if (f.x < -10) f.x = W + 8; else if (f.x > W + 10) f.x = -8;
+
+        var i = idxAt(f.x);
+        if (i >= 0 && f.y >= L.y + baseAt(i) - pile[i] - f.r) { land(f.x, f.r); flakes[k] = mk(false); continue; }
+        if (f.y > H + 12) { flakes[k] = mk(false); continue; }
+
+        ctx.globalAlpha = f.a;
+        ctx.fillStyle = '#fffaf4';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      settle();
+      drawPile();
+
+      /* збиті сніжинки розлітаються й тануть */
+      for (var q = bits.length - 1; q >= 0; q--) {
+        var p2 = bits[q];
+        p2.t += dt;
+        if (p2.t >= p2.life) { bits.splice(q, 1); continue; }
+        p2.vy += 520 * dt;
+        p2.x += p2.vx * dt;
+        p2.y += p2.vy * dt;
+        ctx.globalAlpha = p2.a * (1 - p2.t / p2.life);
+        ctx.fillStyle = '#fffdfa';
+        ctx.beginPath();
+        ctx.arc(p2.x, p2.y, p2.r, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pointermove', function (e) { sweep(e.clientX, e.clientY); }, {passive: true});
+    window.addEventListener('touchmove', function (e) {
+      for (var i = 0; i < e.touches.length; i++) sweep(e.touches[i].clientX, e.touches[i].clientY);
+    }, {passive: true});
+    window.addEventListener('resize', resize);
+
+    resize();
+    requestAnimationFrame(frame);
+  })();
+
   /* підсвітка, що перестрибує за курсором або пальцем */
   (function () {
     var box = document.getElementById('links');
